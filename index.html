@@ -1,0 +1,660 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<title>غرفة التقييم والتحقق - مدرسة نيو مودرن بلاست</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&amp;family=JetBrains+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<style>
+:root{
+  --bg:#0d1117;--ink:#e6edf3;--card:#161b22;--line:#30363d;
+  --red:#238636;--navy:#010409;--gold:#58a6ff;--accent:#7ee787;
+  --card-radius:14px;color-scheme:dark
+}
+:root[data-theme=light]{
+  --bg:#f4f7fb;--ink:#1f2328;--card:#ffffff;--line:#d0d7de;
+  --navy:#0b1b3a;--red:#c81e2d;--gold:#0969da;--accent:#ffffff;
+  color-scheme:light
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Cairo',Tahoma,sans-serif;background:var(--bg);color:var(--ink);line-height:1.7;transition:background .3s,color .3s}
+
+/* الهيدر */
+header{
+  position:relative;background:var(--navy) center/cover no-repeat;color:#fff;text-align:center;
+  padding:calc(28px + env(safe-area-inset-top)) 16px 28px;border-bottom:2px solid var(--red);overflow:hidden
+}
+header p{white-space:pre-line;margin:0;font-size:13px;opacity:.9;position:relative;z-index:2}
+header h1{margin:10px auto;max-width:900px;font-size:clamp(22px,5vw,40px);line-height:1.45;color:var(--accent);position:relative;z-index:2;text-shadow:0 2px 10px #0008}
+header b{display:inline-block;padding:4px 14px;border-radius:99px;background:#ffffff18;backdrop-filter:blur(4px);font-size:14px;position:relative;z-index:2}
+.header-banner-text{margin-top:10px;font-size:15px;font-weight:700;color:#ffd700;text-shadow:0 2px 6px #000;position:relative;z-index:2}
+
+/* شريط التنقل */
+nav{position:sticky;top:0;z-index:5;display:flex;gap:8px;overflow-x:auto;padding:10px 14px;background:color-mix(in srgb,var(--navy) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav button{white-space:nowrap;background:#ffffff14;border:1px solid #ffffff22;font-size:13px}
+nav button:hover{background:var(--gold);color:#000}
+
+main{max-width:1200px;margin:auto;padding:18px 14px 120px}
+
+/* عناوين الأقسام مع // */
+h2{border-inline-start:6px solid var(--red);padding-inline-start:12px;margin:32px 0 14px;font-size:20px;display:flex;align-items:center;gap:8px}
+h2::before{content:"//";font-family:'JetBrains Mono',monospace;color:#8b949e;font-weight:700}
+
+/* شبكة المربعات وأشكالها */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+.box{
+  background:var(--card) center/cover no-repeat;border:1px solid var(--line);
+  border-radius:var(--card-radius);overflow:hidden;transition:all .25s ease
+}
+.card{cursor:pointer;min-height:225px;display:flex;flex-direction:column;justify-content:flex-end;position:relative}
+.card::before{
+  content:"● ● ●";font-family:'JetBrains Mono',monospace;direction:ltr;
+  padding:6px 12px;font-size:11px;letter-spacing:3px;color:var(--gold);
+  background:#010409b5;backdrop-filter:blur(4px);display:block;width:100%
+}
+.card:hover{transform:translateY(-5px);border-color:var(--gold);box-shadow:0 8px 24px #58a6ff33}
+.card>div{padding:14px}
+.card h3{margin:0;font-size:16px;line-height:1.4}
+.card i{font-style:normal;font-size:40px;padding:12px 14px;margin-bottom:auto;filter:drop-shadow(0 2px 6px #0006)}
+.pic{color:#fff;text-shadow:0 1px 4px #000}
+.pic>div:last-of-type{background:linear-gradient(transparent,#000000d9)}
+
+/* أشكال المربعات المخصصة للأدمن */
+body.shape-sharp{--card-radius:2px}
+body.shape-round{--card-radius:26px}
+body.shape-glow .box{border:1px solid var(--gold);box-shadow:0 0 15px #58a6ff22}
+body.shape-glass .box{background-color:color-mix(in srgb,var(--card) 75%,transparent);backdrop-filter:blur(10px)}
+
+.info{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:14px}
+.info .box{padding:16px;text-align:center}
+.info h3{margin:6px 0 0;color:var(--gold)}
+
+/* الأزرار والمدخلات */
+button,input,textarea,select{font:inherit}
+button{border:0;border-radius:9px;padding:8px 14px;font-weight:700;cursor:pointer;color:#fff;background:var(--red);transition:.2s}
+button:hover{filter:brightness(1.12)}
+button.sec{background:#30363d;color:#e6edf3}
+button.danger{background:#da3633}
+input,textarea,select{width:100%;padding:10px 12px;margin:5px 0 10px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px #58a6ff33}
+input[type=color]{height:44px;padding:3px;cursor:pointer}
+textarea{min-height:110px}
+label{display:block;font-size:13px;font-weight:700;margin-top:6px;color:var(--gold)}
+
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0;align-items:center}
+.panel{border:1px dashed var(--gold);background:color-mix(in srgb,var(--card) 92%,var(--gold) 8%);border-radius:14px;padding:16px;margin:14px 0}
+.panel-title{font-size:15px;font-weight:900;color:var(--gold);margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.admin-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+
+/* أزرار التحكم السفلية */
+#fab{position:fixed;left:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:6;display:flex;flex-wrap:wrap;gap:8px}
+#fab button{background:var(--navy);border:1px solid var(--line);box-shadow:0 6px 18px #0008;padding:10px 15px}
+#fab button.admin-btn{background:linear-gradient(135deg,#1f6feb,#238636);border:none}
+
+/* النوافذ المنبثقة */
+.modal{position:fixed;inset:0;z-index:20;background:#000c;backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:10px;animation:fadeIn .2s ease}
+.sheet{background:var(--card);border:1px solid var(--line);width:100%;max-width:760px;max-height:94vh;overflow:auto;border-radius:18px;padding:18px;box-shadow:0 20px 50px #000a}
+.txt{white-space:pre-wrap;line-height:2;font-size:15px;background:var(--bg);padding:14px;border-radius:12px;border:1px solid var(--line);margin-bottom:14px}
+
+/* عرض عمودي متتابع للصور داخل الفولدر (صفحة ورا صفحة) */
+.items-stream{display:flex;flex-direction:column;gap:16px;margin:14px 0}
+.page-card{
+  background:var(--bg);border:1px solid var(--line);border-radius:14px;
+  padding:10px;text-align:center;box-shadow:0 6px 18px #0004
+}
+.page-card img{
+  width:100%;max-height:78vh;object-fit:contain;border-radius:10px;
+  background:#fff;cursor:pointer;display:block;margin:auto
+}
+.page-card video{
+  width:100%;max-height:72vh;border-radius:10px;display:block;margin:auto
+}
+.page-meta{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  margin-top:8px;padding:4px 6px;font-size:13px;color:var(--gold);font-weight:700
+}
+.page-counter{
+  font-family:'JetBrains Mono',monospace;font-size:12px;color:#8b949e;margin-top:6px
+}
+
+/* نافذة فتح الصورة بملء الشاشة للتحريك والتكبير */
+.zoom-modal{
+  position:fixed;inset:0;z-index:40;background:#010409f5;backdrop-filter:blur(10px);
+  display:flex;flex-direction:column;user-select:none;touch-action:none
+}
+.zoom-top{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:12px 16px;background:#0d1117e6;border-bottom:1px solid #30363d
+}
+.zoom-stage{
+  flex:1;overflow:hidden;display:flex;align-items:center;justify-content:center;cursor:grab
+}
+.zoom-stage:active{cursor:grabbing}
+.zoom-stage img{
+  max-width:96vw;max-height:84vh;object-fit:contain;border-radius:8px;
+  transform-origin:center center;transition:transform .08s ease-out;pointer-events:none
+}
+
+/* نافذة تسجيل دخول الأدمن المميزة */
+.login-box{
+  width:100%;max-width:410px;background:linear-gradient(165deg,#161b22,#0d1117);
+  border:1px solid #58a6ff55;border-radius:22px;padding:28px 24px;text-align:center;
+  box-shadow:0 0 40px #58a6ff25,0 20px 40px #000b;position:relative;overflow:hidden
+}
+.login-box::before{
+  content:"";position:absolute;top:0;left:0;right:0;height:4px;
+  background:linear-gradient(90deg,#58a6ff,#7ee787,#58a6ff)
+}
+.login-icon{
+  width:68px;height:68px;margin:0 auto 14px;border-radius:20px;
+  background:linear-gradient(135deg,#1f6feb33,#23863633);border:1px solid #58a6ff66;
+  display:flex;align-items:center;justify-content:center;font-size:32px;
+  box-shadow:0 8px 20px #0006
+}
+.login-box h3{margin:0 0 6px;font-size:21px;color:#fff}
+.login-box p{margin:0 0 18px;font-size:13px;color:#8b949e}
+.pass-wrap{position:relative;margin-bottom:14px}
+.pass-wrap input{
+  text-align:center;font-size:18px;letter-spacing:4px;padding:12px 42px;
+  border-radius:12px;border:1.5px solid #30363d;background:#010409;color:#7ee787;font-weight:700
+}
+.pass-wrap input:focus{border-color:#58a6ff;box-shadow:0 0 18px #58a6ff44}
+.eye-btn{
+  position:absolute;left:10px;top:50%;transform:translateY(-50%);
+  background:transparent;padding:4px 8px;font-size:16px;color:#8b949e
+}
+.shake{animation:shake .35s ease}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+@keyframes fadeIn{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:scale(1)}}
+
+/* شريط التقدم لتحويل PDF */
+.progress-bar{background:#010409;border:1px solid var(--gold);border-radius:10px;padding:12px;margin:10px 0;text-align:center;font-size:13px;color:var(--accent)}
+
+footer{background:var(--navy);color:#cbd2e1;text-align:center;padding:24px 14px 95px;border-top:1px solid var(--line);font-size:13px}
+.card{flex-wrap:wrap}.card>.row{width:100%}
+#status{position:fixed;top:8px;inset-inline:8px;z-index:999;background:#161b22;color:#fff;padding:8px;border-radius:8px;text-align:center;pointer-events:none}
+#status[hidden]{display:none}
+</style></head><body class="shape-glass"><div id="app"></div>
+
+<script>
+if(window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+const T='🏫 نبذة عن مدرسة نيو مودرن بلاست الثانوية الفنية|🎯 رؤية ورسالة الجدارات الفنية|📘 نبذة عن الجدارات الفنية|🇪🇬 رؤية مصر 2030|📖 كتيب عن الجدارات المهنية|🪧 لافتات وملصقات عن الجدارات الفنية|1️⃣ جدارات الصف الأول الثانوى|2️⃣ جدارات الصف الثانى الثانوى|👥 تشكيل غرفة التقييم والتحقق|🏅 شعار غرفة التقييم والتحقق|🏭 الشريك الصناعي|🧪 خامات ومنتجات مجموعة شركات ومصانع نيو مودرن بلاست|🎪 المشاركة الفعالة للمدرسة في معرض التعليم الفنى وورش العمل|🎬 فيديوهات تمارين الطلبة للعام الدراسي 2026/2027|📸 صور تمارين الصف الأول الثانوى 2026/2027|📷 صور تمارين الصف الثانى الثانوى 2026/2027|🎥 فيديو زيارة المحقق الخارجي 2025/2026|⭐ كيف أكون طالبا متميزا في الجدارات الفنية|📝 استبيان للتميز في الجدارات المهنية|💡 ورقة عمل مبتكرة|🧩 أدوار ومسؤوليات|🚀 التميز والابتكار المهنى|🧠 المعرفة تصنع المهارة|📚 مكتبة غرفة التقييم';
+const X={
+  7:'جدارات الفصل الدراسي الأول:\n• جدارة السلامة والصحة المهنية\n• جدارة أساسيات الورش التأسيسية\n• جدارة الرسم الفنى\n• الجدارات البيئية',
+  8:'جدارات الفصل الدراسي الأول:\n• جدارة تجهيز ماكينات البلاستيك\n• جدارة تجهيز خامات البلاستيك\n• جدارة تشغيل ماكينات الحقن',
+  9:'الأستاذ / محمد يوسف — مدير إدارة المدرسة\nالأستاذ / هانى حسنى — رئيس لجنة التقييم والتحقق\nالأستاذ / أسامة علي اسماعيل — المقيم المعرفي والمحقق الداخلي\nالأستاذ / بهاء الدين يونس الحسين — المقيم المعرفي والمحقق الداخلي\nالأستاذ / عمرو الهندى عبدالفتاح — المقيم المعرفي والمحقق الداخلي\nالأستاذ / ايهاب محمد احمد — المقيم المهارى\nالأستاذة / شيماء حسنى — مسؤول الحاسب الآلي',
+  11:'الشريك الصناعي: مجموعة شركات ومصانع نيو مودرن بلاست\nرئيس مجلس الإدارة: المهندس الفاضل / محمد احمد مصطفي\nنائب رئيس مجلس الإدارة: الدكتورة الفاضلة / سماح احمد'
+};
+let S={ver:0,shape:"default",head:{},top:{},page:{},folders:[],groups:[]};
+let adm=false,open=null,showLogin=false,pdfStatus='',key='',timer,dirty=false,saving=false,status='';
+const app=document.getElementById('app');
+
+function h(tag,p={},...kids){
+  const e=Object.assign(document.createElement(tag),p);
+  e.append(...kids.flat().filter(Boolean));
+  return e;
+}
+const btn=(t,f,cls='')=>h('button',{type:'button',textContent:t,className:cls,onclick:f});
+
+async function api(action,body){
+  const f=new FormData();f.append('key',key);
+  for(const k in body)f.append(k,body[k]);
+  const r=await fetch('api.php?action='+action,{method:'POST',body:f});
+  const j=await r.json();
+  if(!j.ok)throw new Error(j.error);
+  return j;
+}
+function say(t){status=t;const e=document.getElementById('status');if(e){e.textContent=t;e.hidden=!t}}
+/* يرفع أي ملف جديد للسيرفر ويحط مكانه رابطه */
+async function uploadNew(o){
+  for(const k in o){
+    const v=o[k];
+    if(v&&typeof v==='object')await uploadNew(v);
+    else if(typeof v==='string'&&v.startsWith('data:')){
+      const j=await api('upload',{file:await (await fetch(v)).blob()});
+      o[k]=j.url;
+    }
+  }
+}
+function save(){dirty=true;say('⏳ جاري النشر...');clearTimeout(timer);timer=setTimeout(push,700)}
+async function push(){
+  if(saving)return;
+  saving=true;
+  try{
+    while(dirty){
+      dirty=false;
+      await uploadNew(S);
+      S.ver=Date.now();
+      await api('save',{data:JSON.stringify(S)});
+    }
+    say('✅ اتنشر للناس كلها');
+  }catch(e){dirty=true;say('❌ لم يُنشر: '+e.message)}
+  saving=false;
+}
+async function load(){
+  if(adm||saving||dirty)return;
+  try{
+    const j=await (await fetch('data.json?t='+Date.now(),{cache:'no-store'})).json();
+    if(j.ver!==S.ver||!S.folders.length){S=j;render()}
+  }catch(e){}
+}
+onbeforeunload=e=>{if(dirty||saving)e.preventDefault()};
+const move=(a,i,d)=>{const j=i+d;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];commit()};
+function moveTools(g,f){
+  const i=g.ids.indexOf(f.id);
+  const sel=h('select',{onchange:()=>{g.ids.splice(g.ids.indexOf(f.id),1);S.groups.find(x=>x.id===sel.value).ids.push(f.id);commit()}},
+    S.groups.map(x=>h('option',{value:x.id,textContent:'📍 '+x.title})));
+  sel.value=g.id;
+  return h('div',{className:'row',onclick:e=>e.stopPropagation()},
+    btn('▶️ قدّم',()=>move(g.ids,i,-1),'sec'),btn('أخّر ◀️',()=>move(g.ids,i,1),'sec'),sel);
+}
+function groupTools(g,i){
+  const n=h('input',{value:g.title,onchange:()=>{g.title=n.value.trim()||g.title;commit()}});
+  return h('div',{className:'panel'},h('label',{},'اسم القسم',n),h('div',{className:'row'},
+    btn('⬆️ القسم لفوق',()=>move(S.groups,i,-1),'sec'),
+    btn('⬇️ القسم لتحت',()=>move(S.groups,i,1),'sec'),
+    btn('➕ مربع هنا',()=>{const id='f'+Date.now();S.folders.push({id,icon:'📁',title:'مربع جديد',text:'',items:[]});g.ids.push(id);commit()}),
+    btn('🗑️ حذف القسم',()=>{
+      if(S.groups.length<2)return alert('لازم يفضل قسم واحد على الأقل');
+      if(confirm('حذف القسم؟ المربعات هتتنقل لقسم تاني')){S.groups.splice(i,1);S.groups[0].ids.push(...g.ids);commit()}
+    },'danger')));
+}
+
+/* ضغط الصور وتحويلها لـ WebP */
+function readImage(file){
+  return new Promise(ok=>{
+    const r=new FileReader();
+    r.onload=()=>{
+      const u=r.result;
+      if(!file.type.startsWith('image'))return ok(u);
+      const im=new Image();
+      im.onload=()=>{
+        const k=Math.min(1,1400/Math.max(im.width,im.height));
+        const c=h('canvas',{width:im.width*k,height:im.height*k});
+        c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+        ok(c.toDataURL('image/webp',.84));
+      };
+      im.onerror=()=>ok(u);
+      im.src=u;
+    };
+    r.readAsDataURL(file);
+  });
+}
+
+/* تحويل ملف PDF إلى صور صفحات متعددة */
+async function convertPdfToImages(file, targetFolder){
+  if(!window.pdfjsLib){alert('مكتبة تحويل PDF غير محملة، تأكد من الاتصال بالإنترنت.');return;}
+  const baseName=file.name.replace(/\.[^.]+$/,'');
+  const buf=await file.arrayBuffer();
+  const pdf=await pdfjsLib.getDocument({data:buf}).promise;
+  for(let p=1;p<=pdf.numPages;p++){
+    pdfStatus=`جاري تحويل صفحة ${p} من ${pdf.numPages} إلى صورة...`;
+    render();
+    const page=await pdf.getPage(p);
+    const viewport=page.getViewport({scale:1.7});
+    const canvas=h('canvas',{width:viewport.width,height:viewport.height});
+    await page.render({canvasContext:canvas.getContext('2d'),viewport}).promise;
+    const imgUrl=canvas.toDataURL('image/webp',.86);
+    targetFolder.items.push({
+      url:imgUrl,
+      type:'image',
+      name:`${baseName} - صفحة ${p}`
+    });
+  }
+  pdfStatus='';
+  commit();
+}
+
+/* أداة رفع ملفات متعددة + تحويل PDF */
+function multiUploader(targetFolder){
+  const inp=h('input',{
+    type:'file',
+    accept:'image/*,video/*,application/pdf',
+    multiple:true,
+    hidden:true,
+    onchange:async()=>{
+      for(const f of inp.files){
+        if(f.type==='application/pdf'){
+          await convertPdfToImages(f,targetFolder);
+        }else{
+          const url=await readImage(f);
+          targetFolder.items.push({
+            url,
+            type:f.type.split('/')[0],
+            name:f.name.replace(/\.[^.]+$/,'')
+          });
+        }
+      }
+      inp.value='';
+      commit();
+    }
+  });
+  return h('div',{className:'row'},
+    inp,
+    btn('🖼️ رفع صور متعددة / فيديو',e=>{e.stopPropagation();inp.accept='image/*,video/*';inp.click()}),
+    btn('📄 تحويل PDF إلى صور داخل المربع',e=>{e.stopPropagation();inp.accept='application/pdf';inp.click()},'sec')
+  );
+}
+
+function picker(label,accept,fn){
+  const i=h('input',{type:'file',accept,hidden:true,onchange:async()=>{
+    if(i.files[0])fn(await readImage(i.files[0]),i.files[0]);
+    commit();
+  }});
+  return h('span',{},i,btn(label,e=>{e.stopPropagation();i.click()}));
+}
+
+function paint(e,o){
+  if(!o)return e;
+  if(o.color)e.style.backgroundColor=o.color;
+  if(o.bg){e.style.backgroundImage=`url("${o.bg}")`;e.classList.add('pic')}
+  return e;
+}
+
+function bgTools(o,title,extraField=null){
+  const c=h('input',{type:'color',value:o.color||'#161b22',onchange:()=>{o.color=c.value;commit()}});
+  return h('div',{className:'panel',onclick:e=>e.stopPropagation()},
+    h('div',{className:'panel-title',textContent:'🎨 '+title}),
+    extraField,
+    h('div',{className:'row'},
+      picker('🖼️ اختيار صورة خلفية','image/*',u=>o.bg=u),
+      btn('🗑️ إزالة الخلفية',()=>{delete o.bg;delete o.color;commit()},'danger')
+    ),
+    h('label',{textContent:'أو اختر لون خلفية:'}),c
+  );
+}
+
+function field(o,k,label,area){
+  return h('label',{},label,h(area?'textarea':'input',{
+    value:o[k]||'',
+    oninput:e=>{o[k]=e.target.value;save()}
+  }));
+}
+
+function card(f){
+  const e=h('div',{className:'box card',onclick:()=>{open=f.id;render()}},
+    h('i',{textContent:f.icon}),
+    h('div',{},
+      h('h3',{textContent:f.title}),
+      h('small',{textContent:f.items.length?`📂 ${f.items.length} صفحة/ملف`:'اضغط للعرض'})
+    )
+  );
+  e.dataset.q=f.title+' '+f.text;
+  const fallbackImg=(f.items.find(x=>x.type==='image')||{}).url;
+  return paint(e,{bg:f.bg||fallbackImg,color:f.color});
+}
+
+/* نافذة عرض صورة واحدة للتحريك والتكبير الحر */
+function openZoomModal(item){
+  let scale=1, x=0, y=0, dragging=false, sx=0, sy=0;
+  const img=h('img',{src:item.url,alt:item.name});
+  const update=()=>img.style.transform=`translate(${x}px,${y}px) scale(${scale})`;
+
+  const stage=h('div',{className:'zoom-stage'},img);
+  stage.onpointerdown=e=>{
+    dragging=true;sx=e.clientX-x;sy=e.clientY-y;stage.setPointerCapture(e.pointerId);
+  };
+  stage.onpointermove=e=>{
+    if(!dragging)return;
+    x=e.clientX-sx;y=e.clientY-sy;update();
+  };
+  stage.onpointerup=()=>{dragging=false};
+  stage.onwheel=e=>{
+    e.preventDefault();
+    scale=Math.min(4,Math.max(1,+(scale+(e.deltaY<0?0.3:-0.3)).toFixed(2)));
+    if(scale===1){x=0;y=0;}
+    update();
+  };
+  stage.ondblclick=()=>{
+    if(scale>1){scale=1;x=0;y=0;}else{scale=2;}
+    update();
+  };
+
+  const wrap=h('div',{className:'zoom-modal'},
+    h('div',{className:'zoom-top'},
+      h('b',{style:'color:#fff;font-size:14px',textContent:item.name||'صورة'}),
+      h('div',{className:'row',style:'margin:0'},
+        btn('➕',()=>{scale=Math.min(4,+(scale+0.4).toFixed(2));update()}),
+        btn('➖',()=>{scale=Math.max(1,+(scale-0.4).toFixed(2));if(scale===1){x=0;y=0;}update()}),
+        btn('🔄',()=>{scale=1;x=0;y=0;update()},'sec'),
+        btn('✕ إغلاق',()=>wrap.remove(),'danger')
+      )
+    ),
+    stage
+  );
+  document.body.append(wrap);
+}
+
+/* نافذة تسجيل دخول الأدمن المميزة */
+function loginModal(){
+  let visible=false;
+  const box=h('div',{className:'login-box',onclick:e=>e.stopPropagation()});
+  const inp=h('input',{type:'password',placeholder:'••••••',autofocus:true});
+  const eye=btn('👁️',()=>{
+    visible=!visible;
+    inp.type=visible?'text':'password';
+    eye.textContent=visible?'🙈':'👁️';
+  },'eye-btn');
+  const err=h('div',{style:'color:#ff7b72;font-size:13px;min-height:20px;margin-bottom:8px'});
+
+  const tryLogin=()=>{
+    key=inp.value;
+    api('login').then(()=>{adm=true;showLogin=false;render()}).catch(()=>{
+      err.textContent='❌ كلمة المرور غلط أو السيرفر مش شغال';
+      box.classList.remove('shake');
+      void box.offsetWidth;
+      box.classList.add('shake');
+      inp.value='';inp.focus();
+    });
+  };
+  inp.onkeydown=e=>{if(e.key==='Enter')tryLogin()};
+
+  box.append(
+    h('div',{className:'login-icon',textContent:'🛡️'}),
+    h('h3',{textContent:'لوحة تحكم الإدارة'}),
+    h('p',{textContent:'أدخل كلمة المرور لتعديل بيانات المدرسة والخلفيات والملفات'}),
+    h('div',{className:'pass-wrap'},inp,eye),
+    err,
+    h('div',{className:'row',style:'justify-content:center'},
+      btn('🔓 دخول الأدمن',tryLogin),
+      btn('إلغاء',()=>{showLogin=false;render()},'sec')
+    )
+  );
+  const m=h('div',{className:'modal',onclick:()=>{showLogin=false;render()}},box);
+  setTimeout(()=>inp.focus(),50);
+  return m;
+}
+
+function render(){
+  const H=S.head,scroll=document.querySelector('.sheet')?.scrollTop;
+  document.body.className=S.shape&&S.shape!=='default'?'shape-'+S.shape:'';
+  app.replaceChildren();
+
+  /* خلفية الصفحة الخارجية */
+  document.body.style.background=S.page?.color||'';
+  if(S.page?.bg)document.body.style.background=`url("${S.page.bg}") center/cover fixed`;
+
+  /* الهيدر العلوي */
+  const head=h('header',{},
+    h('p',{textContent:H.gov}),
+    h('h1',{textContent:H.school}),
+    h('b',{textContent:H.room}),
+    H.bannerText?h('div',{className:'header-banner-text',textContent:H.bannerText}):null
+  );
+  if(!S.top)S.top={};
+  if(!S.page)S.page={};
+  paint(head,S.top);
+  if(S.top.bg)head.style.backgroundImage=`linear-gradient(#01040999,#010409cc),url("${S.top.bg}")`;
+
+  const main=h('main');
+  const search=h('input',{
+    type:'search',
+    placeholder:'🔎 ابحث عن قسم أو جدارة...',
+    oninput:()=>main.querySelectorAll('.card').forEach(c=>c.hidden=!c.dataset.q.toLowerCase().includes(search.value.trim().toLowerCase()))
+  });
+  main.append(search);
+
+  /* لوحة تحكم الأدمن الشاملة */
+  if(adm){
+    const pass=h('input',{placeholder:'كلمة سر جديدة (4 أحرف على الأقل)'});
+    const shapeSel=h('select',{onchange:()=>{S.shape=shapeSel.value;commit()}},
+      h('option',{value:'default',textContent:'شكل المربعات: افتراضي (حواف ناعمة)'}),
+      h('option',{value:'sharp',textContent:'شكل المربعات: حواف حادة هندسية'}),
+      h('option',{value:'round',textContent:'شكل المربعات: دائرية ناعمة جداً'}),
+      h('option',{value:'glow',textContent:'شكل المربعات: إطار مضيء متوهج'}),
+      h('option',{value:'glass',textContent:'شكل المربعات: زجاجي شفاف'})
+    );
+    shapeSel.value=S.shape||'default';
+
+    main.append(
+      h('div',{className:'panel'},
+        h('div',{className:'panel-title',textContent:'⚙️ إعدادات المدرسة والبيانات الأساسية'}),
+        h('div',{className:'admin-grid'},
+          field(H,'gov','المحافظة والإدارة التعليمية',true),
+          field(H,'school','اسم المدرسة (بدون علامات برمجية)'),
+          field(H,'room','اسم الغرفة / العنوان الفرعي'),
+          field(H,'bannerText','نص إضافي يظهر في خلفية الهيدر من فوق'),
+          field(H,'chief','رئيس لجنة التقييم والتحقق'),
+          field(H,'sup','مدير إدارة المدرسة (المشرف)')
+        ),
+        h('div',{className:'row'},
+          btn('💾 حفظ وتحديث العناوين',commit),
+          pass,
+          btn('🔑 تغيير كلمة السر',()=>{
+            if(pass.value.length>=4){const p=pass.value;api('pass',{new:p}).then(()=>{key=p;pass.value='';alert('✅ تم تغيير كلمة السر')}).catch(e=>alert(e.message))}
+            else alert('كلمة السر يجب أن تكون 4 أحرف على الأقل');
+          },'sec')
+        )
+      ),
+      h('div',{className:'admin-grid'},
+        bgTools(S.top,'خلفية الهيدر العلوي (من فوق)'),
+        bgTools(S.page,'خلفية الموقع الخارجية (الصفحة كلها)')
+      ),
+      h('div',{className:'panel'},
+        h('div',{className:'panel-title',textContent:'🎨 التحكم في شكل وخلفيات المربعات'}),
+        h('label',{textContent:'تغيير شكل المربعات من الخارج:'}),
+        shapeSel,
+        h('div',{className:'row'},
+          picker('🖼️ وضع صورة خلفية لكل المربعات دفعة واحدة','image/*',u=>S.folders.forEach(f=>f.bg=u)),
+          btn('🧹 مسح خلفيات كل المربعات',()=>{S.folders.forEach(f=>{delete f.bg;delete f.color});commit()},'danger')
+        )
+      )
+    );
+  }
+
+  main.append(
+    h('div',{className:'info'},
+      h('div',{className:'box'},'👨‍💼 رئيس لجنة التقييم والتحقق',h('h3',{textContent:H.chief})),
+      h('div',{className:'box'},'🎓 تحت إشراف مدير إدارة المدرسة',h('h3',{textContent:H.sup}))
+    )
+  );
+
+  const nav=h('nav');
+  S.groups.forEach((g,i)=>{
+    const list=g.ids.map(id=>S.folders.find(f=>f.id===id)).filter(Boolean);
+    if(!list.length&&!adm)return;
+    const title=h('h2',{textContent:g.title});
+    nav.append(btn(g.title,()=>title.scrollIntoView({behavior:'smooth',block:'center'})));
+    main.append(title);
+    if(adm)main.append(groupTools(g,i));
+    main.append(h('div',{className:'grid'},list.map(f=>{const c=card(f);if(adm)c.append(moveTools(g,f));return c})));
+  });
+  if(adm)main.append(h('div',{className:'row',style:'margin-top:20px'},
+    btn('➕ إضافة قسم جديد',()=>{S.groups.push({id:'g'+Date.now(),title:'قسم جديد',ids:[]});commit()})));
+
+  app.append(head,nav,main,h('footer',{textContent:H.school+' — جميع الحقوق محفوظة'}));
+
+  const f=S.folders.find(x=>x.id===open);
+  if(f)modal(f,scroll);
+  if(showLogin)app.append(loginModal());
+  fab();
+  app.append(h('div',{id:'status',textContent:status,hidden:!status||!adm}));
+}
+
+function modal(f,scroll){
+  const close=()=>{open=null;render()};
+  const sheet=h('div',{className:'sheet'},
+    h('div',{className:'row',style:'justify-content:space-between;align-items:center;margin-top:0'},
+      h('h2',{style:'margin:0',textContent:f.icon+' '+f.title}),
+      btn('رجوع',close,'sec')
+    )
+  );
+
+  if(adm){
+    sheet.append(
+      h('div',{className:'panel'},
+        h('div',{className:'panel-title',textContent:'✏️ تعديل محتوى المربع وإضافة صور أو PDF'}),
+        h('div',{className:'admin-grid'},
+          field(f,'icon','الأيقونة (إيموجي)'),
+          field(f,'title','عنوان المربع')
+        ),
+        field(f,'text','المحتوى النصي (رواية / شرح / تفاصيل)',true),
+        bgTools(f,'خلفية هذا المربع تحديداً'),
+        h('div',{className:'panel-title',textContent:'📂 إضافة محتوى داخل المربع (صور متعددة أو PDF يتحول لصور)'}),
+        multiUploader(f),
+        pdfStatus?h('div',{className:'progress-bar',textContent:'⏳ '+pdfStatus}):null
+      )
+    );
+  }else if(f.text){
+    sheet.append(h('div',{className:'txt',textContent:f.text}));
+  }
+
+  /* عرض الصور والملفات عمودياً صفحة ورا صفحة */
+  sheet.append(
+    h('div',{className:'items-stream'},f.items.map((o,i)=>{
+      const isImg=o.type==='image';
+      const isVid=o.type==='video';
+      return h('div',{className:'page-card'},
+        isImg?h('img',{src:o.url,alt:o.name,onclick:()=>openZoomModal(o)}):
+        isVid?h('video',{src:o.url,controls:true}):null,
+        h('div',{className:'page-counter',textContent:`${f.items.length} / ${i+1}`}),
+        adm?h('div',{className:'page-meta'},
+          h('input',{
+            value:o.name||'',
+            style:'margin:0',
+            oninput:e=>{o.name=e.target.value;save()}
+          }),
+          btn('🗑️',()=>{if(confirm('حذف هذا العنصر؟')){f.items.splice(i,1);commit()}},'danger')
+        ):h('div',{style:'font-size:13px;color:var(--ink);opacity:.85;margin-top:4px',textContent:o.name||''})
+      );
+    }))
+  );
+
+  sheet.append(
+    h('div',{className:'row',style:'margin-top:14px'},
+      btn('رجوع',close,'sec'),
+      adm&&btn('🗑️ حذف هذا المربع بالكامل',()=>{
+        if(confirm('هل أنت متأكد من حذف هذا المربع بكل محتوياته؟')){
+          S.folders=S.folders.filter(x=>x!==f);
+          S.groups.forEach(g=>g.ids=g.ids.filter(id=>id!==f.id));
+          open=null;
+          commit();
+        }
+      },'danger')
+    )
+  );
+
+  const m=h('div',{className:'modal',onclick:e=>{if(e.target===m)close()}},sheet);
+  app.append(m);
+  sheet.scrollTop=scroll||0;
+}
+
+function fab(){
+  const d=document.documentElement;
+  app.append(
+    h('div',{id:'fab'},
+      btn(adm?'🚪 خروج من الأدمن':'🔐 دخول الأدمن',()=>{
+        if(adm){if(dirty||saving)return alert('استنى النشر يخلص');adm=false;key='';say('');render();}
+        else{showLogin=true;render();}
+      },'admin-btn'),
+      adm&&btn('🔁 إعادة النشر',save),
+      btn('🌓',()=>d.dataset.theme=d.dataset.theme==='light'?'':'light'),
+      btn('⬆️',()=>scrollTo({top:0,behavior:'smooth'}))
+    )
+  );
+}
+
+render();
+load();
+setInterval(()=>{if(!open&&!showLogin&&!document.querySelector(".zoom-modal"))load()},15000);
+</script>
+</body></html>
