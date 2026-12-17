@@ -1,0 +1,177 @@
+#!/data/data/com.termux/files/usr/bin/bash
+# AMOR - AMOR Libraries Installer for Termux (with auto-repair)
+# Usage: amor
+
+# ---- Edit these lists to add or remove libraries ----
+PKG_LIST="python git curl wget nodejs ffmpeg"
+PIP_LIST="requests beautifulsoup4 python-telegram-bot google-generativeai"
+# ------------------------------------------------------
+
+# ---- Alternatives: if the first one fails, AMOR tries these ----
+declare -A PKG_ALT PIP_ALT
+PKG_ALT[nodejs]="nodejs-lts"
+PKG_ALT[ffmpeg]="libav"
+PIP_ALT[google-generativeai]="google-genai"
+PIP_ALT[beautifulsoup4]="bs4"
+# ----------------------------------------------------------------
+
+export DEBIAN_FRONTEND=noninteractive
+APT_OPTS='-o Dpkg::Options::=--force-confold'
+LOG="$HOME/.amor_install.log"
+BUILD_DEPS_DONE=0
+NOTE=""
+
+# ---- Colors ----
+c() { printf '\033[38;5;%sm' "$1"; }
+R='\033[0m'
+B='\033[1m'
+
+banner() {
+  clear
+  echo
+  echo -e "$(c 51)${B} █████╗ ███╗   ███╗ ██████╗ ██████╗ ${R}"
+  echo -e "$(c 45)${B}██╔══██╗████╗ ████║██╔═══██╗██╔══██╗${R}"
+  echo -e "$(c 39)${B}███████║██╔████╔██║██║   ██║██████╔╝${R}"
+  echo -e "$(c 99)${B}██╔══██║██║╚██╔╝██║██║   ██║██╔══██╗${R}"
+  echo -e "$(c 171)${B}██║  ██║██║ ╚═╝ ██║╚██████╔╝██║  ██║${R}"
+  echo -e "$(c 201)${B}╚═╝  ╚═╝╚═╝     ╚═╝ ╚═════╝ ╚═╝  ╚═╝${R}"
+  echo
+  echo -e "$(c 226)${B}   ★  AMOR Libraries Installer  ★${R}"
+  echo -e "$(c 245)   ───────────────────────────────────${R}"
+  echo
+}
+
+step() { echo -e "\n$(c 214)${B}▶ $1${R}"; }
+
+# run quietly, quiet output goes to the log
+attempt() { "$@" >>"$LOG" 2>&1; }
+
+# run a function/command and show a colored result
+run() {
+  local label="$1"; shift
+  NOTE=""
+  printf "  $(c 117)•${R} $(c 255)%-28s${R}" "$label"
+  if "$@" >>"$LOG" 2>&1; then
+    if [ -n "$NOTE" ]; then
+      echo -e "$(c 46)${B}✔ done${R} $(c 214)(auto-fixed: $NOTE)${R}"
+    else
+      echo -e "$(c 46)${B}✔ done${R}"
+    fi
+    return 0
+  else
+    echo -e "$(c 196)${B}✘ failed${R}"
+    return 1
+  fi
+}
+
+# ---------- Auto-repair helpers ----------
+
+has_internet() {
+  curl -s -m 8 -o /dev/null https://pypi.org || curl -s -m 8 -o /dev/null https://termux.net
+}
+
+repair_system() {
+  attempt dpkg --configure -a
+  attempt apt-get -f install -y $APT_OPTS
+  attempt pkg update -y $APT_OPTS
+}
+
+install_build_deps() {
+  [ "$BUILD_DEPS_DONE" = 1 ] && return 0
+  BUILD_DEPS_DONE=1
+  attempt pkg install -y $APT_OPTS clang make cmake rust binutils libffi openssl libxml2 libxslt
+}
+
+ensure_pip() {
+  python -m pip --version >/dev/null 2>&1 && return 0
+  attempt pkg install -y $APT_OPTS python-pip
+  python -m pip --version >/dev/null 2>&1 || attempt python -m ensurepip
+  python -m pip --version >/dev/null 2>&1
+}
+
+# system package: normal -> repair -> alternatives
+install_pkg() {
+  local p="$1" alt
+  attempt pkg install -y $APT_OPTS "$p" && return 0
+  repair_system
+  attempt pkg install -y $APT_OPTS "$p" && { NOTE="repaired system"; return 0; }
+  for alt in ${PKG_ALT[$p]}; do
+    attempt pkg install -y $APT_OPTS "$alt" && { NOTE="installed $alt instead"; return 0; }
+  done
+  return 1
+}
+
+# python library: normal -> binary wheels -> no-cache -> build deps -> alternatives
+install_pip() {
+  local l="$1" alt
+  ensure_pip || return 1
+  attempt python -m pip install "$l" && return 0
+  attempt python -m pip install --no-cache-dir --prefer-binary "$l" && { NOTE="binary wheel"; return 0; }
+  attempt python -m pip install --break-system-packages "$l" && { NOTE="system override"; return 0; }
+  install_build_deps
+  attempt python -m pip install --no-cache-dir --break-system-packages "$l" && { NOTE="built from source"; return 0; }
+  for alt in ${PIP_ALT[$l]}; do
+    attempt python -m pip install --break-system-packages "$alt" && { NOTE="installed $alt instead"; return 0; }
+  done
+  return 1
+}
+
+# ---------- Commands ----------
+
+show_help() {
+  banner
+  echo -e "  $(c 46)${B}amor${R}          $(c 250)install all libraries (auto-repair)${R}"
+  echo -e "  $(c 46)${B}amor help${R}     $(c 250)show this message${R}"
+  echo
+}
+
+install_all() {
+  banner
+  : > "$LOG"
+  local FAILED_PKG="" FAILED_PIP="" p l
+
+  if ! has_internet; then
+    echo -e "$(c 196)${B}✘ No internet connection. Connect to Wi-Fi or mobile data and run amor again.${R}\n"
+    return 1
+  fi
+
+  step "[1/3] Updating Termux"
+  run "pkg update"  pkg update -y $APT_OPTS || { repair_system; }
+  run "pkg upgrade" pkg upgrade -y $APT_OPTS
+
+  step "[2/3] Installing system packages"
+  for p in $PKG_LIST; do
+    run "$p" install_pkg "$p" || FAILED_PKG="$FAILED_PKG $p"
+  done
+
+  step "[3/3] Installing Python libraries"
+  for l in $PIP_LIST; do
+    run "$l" install_pip "$l" || FAILED_PIP="$FAILED_PIP $l"
+  done
+
+  # one last retry round for anything that failed
+  if [ -n "$FAILED_PKG$FAILED_PIP" ]; then
+    step "Auto-repair: retrying failed items"
+    repair_system
+    local STILL_PKG="" STILL_PIP=""
+    for p in $FAILED_PKG; do run "$p" install_pkg "$p" || STILL_PKG="$STILL_PKG $p"; done
+    for l in $FAILED_PIP; do run "$l" install_pip "$l" || STILL_PIP="$STILL_PIP $l"; done
+    FAILED_PKG="$STILL_PKG"; FAILED_PIP="$STILL_PIP"
+  fi
+
+  echo
+  echo -e "$(c 245)───────────────────────────────────${R}"
+  if [ -z "$FAILED_PKG$FAILED_PIP" ]; then
+    echo -e "$(c 46)${B}★ All AMOR libraries installed successfully! ★${R}"
+  else
+    echo -e "$(c 208)${B}Could not install:${R}$(c 196)$FAILED_PKG$FAILED_PIP${R}"
+    echo -e "$(c 250)Run amor again, or see the log: $LOG${R}"
+  fi
+  echo
+}
+
+case "$1" in
+  help|-h|--help) show_help ;;
+  ""|small|install) install_all ;;
+  *) show_help ;;
+esac
